@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simple Notes</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    #new-note {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    #new-note input,
+    #new-note textarea {
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font: inherit;
+    }
+
+    #new-note button {
+      align-self: flex-start;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+    }
+
+    #notes-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .note {
+      background: #ffffff;
+      padding: 0.75rem 0.9rem;
+      border-radius: 6px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .note-main {
+      max-width: 90%;
+    }
+
+    .note-title {
+      font-weight: 600;
+      margin: 0 0 0.2rem;
+    }
+
+    .note-text {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .note button {
+      background: #dc2626;
+      border: none;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      height: fit-content;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple Notes</h1>
+
+  <section id="new-note">
+    <input id="note-title" type="text" placeholder="Title (optional)" />
+    <textarea id="note-body" rows="4" placeholder="Write a note..."></textarea>
+    <button id="add-note">Add note</button>
+  </section>
+
+  <ul id="notes-list"></ul>
+
+  <script>
+    const titleInput = document.getElementById("note-title");
+    const bodyInput = document.getElementById("note-body");
+    const addButton = document.getElementById("add-note");
+    const notesList = document.getElementById("notes-list");
+
+    function loadNotes() {
+      return JSON.parse(localStorage.getItem("notes") || "[]");
+    }
+
+    function saveNotes(notes) {
+      localStorage.setItem("notes", JSON.stringify(notes));
+    }
+
+    function renderNotes() {
+      const notes = loadNotes();
+      notesList.innerHTML = "";
+      notes.forEach((note, index) => {
+        const li = document.createElement("li");
+        li.className = "note";
+
+        const main = document.createElement("div");
+        main.className = "note-main";
+
+        const title = document.createElement("p");
+        title.className = "note-title";
+        title.textContent = note.title || "Untitled";
+
+        const text = document.createElement("p");
+        text.className = "note-text";
+        text.textContent = note.body;
+
+        main.appendChild(title);
+        main.appendChild(text);
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          const updated = loadNotes().filter((_, i) => i !== index);
+          saveNotes(updated);
+          renderNotes();
+        });
+
+        li.appendChild(main);
+        li.appendChild(delBtn);
+        notesList.appendChild(li);
+      });
+    }
+
+    addButton.addEventListener("click", () => {
+      const title = titleInput.value.trim();
+      const body = bodyInput.value.trim();
+      if (!body) return;
+
+      const notes = loadNotes();
+      notes.push({ title, body });
+      saveNotes(notes);
+
+      titleInput.value = "";
+      bodyInput.value = "";
+      renderNotes();
+    });
+
+    renderNotes();
+  </script>
+</body>
+</html>
